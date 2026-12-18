@@ -1,0 +1,30 @@
+.form-manage {
+  width: 100%;
+  max-width: 330px;
+  padding: 15px;
+  margin: 0 auto;
+}
+.form-manage .checkbox {
+  font-weight: 400;
+}
+.form-manage .form-control {
+  position: relative;
+  box-sizing: border-box;
+  height: auto;
+  padding: 10px;
+  font-size: 16px;
+}
+.form-control:focus {
+  border-color: #FD7F1F;
+  box-shadow: 0 0 0 0.2rem rgba(247, 239, 232, 1);
+}
+.btn-primary {
+	background-color: #FD7F1F;
+	border-color: #000;
+}
+
+.btn-primary:hover, .btn-primary:active, .btn-primary:focus{
+	background-color:#ff9500 !important;
+	border-color:#000 !important;
+	box-shadow: 0 0 0 0.2rem rgba(247, 239, 232, 1) !important;
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" th:href="@{/images/serialNumberPartsLogo.png}" type="image/png">
+    <title>Serial Number Search - Home</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/header.css}">
+  </head>
+  <body>
+    <header th:replace="fragments/header :: header"></header>
+    <div class="partsSerialNumber-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+      <h1 class="display-4">Welcome</h1>
+      <p class="lead">This portal is used to maintain data relationships between machine serial number and the parts manual.</p>
+    </div>
+	<footer th:replace="fragments/footer :: footer"></footer>
+	<script type="text/javascript" th:src="@{/js/modal-image.js}"></script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+	  <head>
+	    <meta charset="utf-8">
+	    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	    <link rel="icon" th:href="@{/images/serialNumberPartsLogo.png}" type="image/png">
+	    <title>Serial Number Search - Signin</title>
+		<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+		<link rel="stylesheet" th:href="@{/css/login.css}">	
+	  </head>
+
+	  <body class="text-center">		
+	    <form class="form-signin" action="#" th:action="@{/manuals/login}" th:object="${loginPartsManual}" method="post">
+	      <img class="mb-4" th:src="@{/images/serialNumberPartsLogo.png}" alt="" width="250" height="250" style="border-radius: 8%;">
+	      <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
+		  <label th:if="${message}" th:text="${message}" th:class="${'alert ' + alertClass}"/>
+	      <label for="inputEmail" class="sr-only">Email address</label>
+	      <input type="email" th:field="*{username}" id="username" class="form-control" placeholder="Email address" required autofocus>
+		  <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="text-danger"></span>
+	      <label for="inputPassword" class="sr-only">Password</label>
+	      <input type="password" th:field="*{password}" id="password" class="form-control" placeholder="Password" required>
+		  <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger"></span>
+	      <button class="btn btn-lg btn-primary btn-block" type="submit">Sign in</button>
+	    </form>
+	  </body>
+</html>

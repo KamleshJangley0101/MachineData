@@ -1,0 +1,10 @@
+env-machine-data.yml
+.classpath
+.factorypath
+.project
+.settings/*
+target/*
+.idea
+.gateway.machine.data.iml
+.env
+*.log

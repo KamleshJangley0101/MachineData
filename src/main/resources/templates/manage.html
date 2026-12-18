@@ -1,0 +1,36 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" th:href="@{/images/serialNumberPartsLogo.png}" type="image/png">
+    <title>Serial Number Search - Home</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/header.css}">
+	<link rel="stylesheet" th:href="@{/css/manage.css}">
+  </head>
+  <body>
+    <header th:replace="fragments/header :: header"></header>
+	<div class="partsSerialNumber-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+		<h1 class="display-4">Manage</h1>
+		<label th:if="${message}" th:text="${message}" th:class="${'alert ' + alertClass}"/>
+		<form class="form-manage" action="#" th:action="@{/manuals/manage}" th:object="${partsManual}" method="post">			  
+	      <label for="serial_number" class="sr-only">Serial Number</label>
+	      <input type="text" th:field="*{serial_number}" id="serial_number" class="form-control" placeholder="Serial Number" required autofocus>
+		  <span th:if="${#fields.hasErrors('serial_number')}" th:errors="*{serial_number}" class="text-danger"></span>
+	      <label for="model" class="sr-only">Model</label>
+	      <input type="text" th:field="*{model}" id="model" class="form-control" placeholder="Model" required>
+		  <span th:if="${#fields.hasErrors('model')}" th:errors="*{model}" class="text-danger"></span>
+		  <label for="manual" class="sr-only">Parts Manual</label>
+		  <input type="text" th:field="*{manual}" id="manual" class="form-control" placeholder="Parts Manual" required>
+		  <span th:if="${#fields.hasErrors('manual')}" th:errors="*{manual}" class="text-danger"></span>		  
+		  <label for="brand_code" class="sr-only">Brand</label>
+		  <input type="text" th:field="*{brand_code}" id="brand_code" class="form-control" placeholder="Brand" required autofocus>
+		  <span th:if="${#fields.hasErrors('brand_code')}" th:errors="*{brand_code}" class="text-danger"></span>				  
+		  <button class="btn btn-lg btn-primary btn-block" type="submit">Add/Update</button>
+		</form>
+	</div>
+	<footer th:replace="fragments/footer :: footer"></footer>
+	<script type="text/javascript" th:src="@{/js/modal-image.js}"></script>
+  </body>
+</html>

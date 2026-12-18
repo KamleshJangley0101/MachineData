@@ -1,0 +1,85 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" th:href="@{/images/serialNumberPartsLogo.png}" type="image/png">
+    <title>Serial Number Search - Search</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/header.css}">	
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" integrity="sha384-5sAR7xN1Nv6T6+dT2mhtzEpVJvfS3NScPQTrOxhwjIuvcA67KV2R5Jz6kr4abQsz" crossorigin="anonymous">
+	<link rel="stylesheet" th:href="@{/css/search.css}">
+	
+  </head>
+  <body>
+	<div id="loading">
+	  <div class="spinner"></div>
+	</div>
+    <header th:replace="fragments/header :: header"></header>
+    <div class="partsSerialNumber-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+      <h1 class="display-4">Search</h1>
+	  <label th:if="${message}" th:text="${message}" th:class="${'alert ' + alertClass}"/>
+	  <form th:action="@{/manuals/search/manual}" th:object="${searchPartsManual}" method="post" id="manualSearchForm">
+			<input type="text" th:field="*{serialNumber}"  id="serialNumber" placeholder="Serial Number"> 
+			<span th:if="${#fields.hasErrors('serialNumber')}" th:errors="*{serialNumber}" class="text-danger"></span>
+			<p></p>
+			<input type="text" th:field="*{model}"  id="model" placeholder="Model"> 
+			<span th:if="${#fields.hasErrors('model')}" th:errors="*{model}" class="text-danger"></span>
+			<p></p>
+			<input type="text" th:field="*{manual}"  id="manual" placeholder="Manual"> 
+			<span th:if="${#fields.hasErrors('manual')}" th:errors="*{manual}" class="text-danger"></span>
+			<p></p>
+			<input type="text" th:field="*{brand}"  id="brand" placeholder="Brand"> 
+			<span th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}" class="text-danger"></span>
+			<p></p>
+			<input type="submit" class="btn btn-sm btn-primary mb-2" value="Search">
+			<div id="spinner" style="display:none;">
+	            <i class="fa fa-spinner fa-spin"></i> Fetching Results...
+	        </div>	
+	  </form>
+	<p>
+		
+	</p>
+	<div th:switch="${partsManual}">							
+		<div>
+			<h2 th:case="null">No Records Found.</h2>
+			<div th:case="*">
+				<div style="display: flex; justify-content: flex-end"><a title="Download" th:href="@{/manuals/search/manual/download?searchedSerialNumber={serialNumber}&searchedModel={model}&searchedManual={manual}&searchedBrand={brand}(serialNumber=${searchedSerialNumber}, model=${searchedModel}, manual=${searchedManual}, brand=${searchedBrand})}" class="download-btn"><i class="fa fa-download"></i></a></div>
+				<div class="scroller" >				
+					<table>
+						<thead>
+							<tr>
+								<th>Serial Number</th>
+								<th>Model</th>
+								<th>Parts Manual</th>
+								<th>Brand</th>
+								<th>Edit</th>
+								<!-- th>Delete</th -->
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="partManual : ${partsManual}">
+								<td th:text="${partManual.serial_number}"></td>
+								<td th:text="${partManual.model}"></td>
+								<td th:text="${partManual.manual}"></td>
+								<td th:text="${partManual.brand_code}"></td>
+								<td><a th:href="@{/manuals/manage/edit/{serialNumber}(serialNumber=${partManual.serial_number})}" class="edit-btn"><i class="fas fa-edit"></i></a></td>											
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	  				
+	  
+	</div> 
+	<footer th:replace="fragments/footer :: footer"></footer>
+	<script type="text/javascript" th:src="@{/js/modal-image.js}"></script>
+	<script>
+		document.getElementById('manualSearchForm').addEventListener('submit', function() {
+		        document.getElementById('spinner').style.display = 'block'; // Show spinner
+		    });
+	</script>
+  </body>
+</html>

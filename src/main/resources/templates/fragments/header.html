@@ -1,0 +1,17 @@
+<div th:fragment="header" class="d-flex flex-column flex-md-row align-items-center p-3 px-md-4 mb-3 bg-white border-bottom box-shadow">
+	  <img class="my-0 mr-md-auto" th:src="@{/images/serialNumberPartsLogo.png}" id="serialNumberLogo" alt="Serial Number - Parts Manual Logo" width="75" height="75" style="border-radius: 8%;">
+      <nav class="my-2 my-md-0 mr-md-3">
+        <a class="p-2 text-dark" th:href="@{/manuals/upload}">Upload</a>
+		<!-- <a class="p-2 text-dark" th:href="@{/manuals/search}">Search</a> -->
+		<div class="dropdown">
+		  <span class="p-2 text-dark">Search</span>
+			  <div class="dropdown-content">
+				<p><a class="p-2 text-dark" th:href="@{/manuals/search/manual}">Manuals</a></p>
+		        <p><a class="p-2 text-dark" th:href="@{/manuals/search/model}">Models</a></p>
+			  </div>
+		</div>   
+		<a class="p-2 text-dark" th:href="@{/manuals/manage}">Manage</a>
+		 
+      </nav>
+      <a class="btn btn-outline-primary" th:href="@{/manuals/signout}">Sign Out</a>
+</div>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" th:href="@{/images/serialNumberPartsLogo.png}" type="image/png">
+    <title>Serial Number Search - Upload</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/header.css}">
+	<link rel="stylesheet" th:href="@{/css/upload.css}">
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" integrity="sha384-5sAR7xN1Nv6T6+dT2mhtzEpVJvfS3NScPQTrOxhwjIuvcA67KV2R5Jz6kr4abQsz" crossorigin="anonymous">
+  </head>
+  <body>
+	<div id="loading">
+	  <div class="spinner"></div>
+	</div>
+    <header th:replace="fragments/header :: header"></header>
+    <div class="partsSerialNumber-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+      <h1 class="display-4">Upload</h1>
+	  <div class="display-8"><a title="Download Template" th:href="@{/manuals/upload/template/download}" class="download-btn"><i class="far fa-file-excel"></i></a></div>
+	  <label th:if="${message}" th:text="${message}" th:class="${'alert ' + alertClass}"/>
+	  <div id="spinner" style="display:none;">
+          <i class="fa fa-spinner fa-spin"></i> Uploading File...
+      </div>
+	  <form class="form-upload" method="post" th:action="@{/manuals/upload}" enctype="multipart/form-data" id="uploadForm">
+		<input class="form-control" type="file" name="file" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+		<p></p>
+		<button class="btn btn-lg btn-primary btn-block" type="submit">Upload Excel</button>		
+	  </form>
+	  <span th:if="${msg != null}" th:text="${msg}"></span>
+    </div>
+	<footer th:replace="fragments/footer :: footer"></footer>
+	<script type="text/javascript" th:src="@{/js/modal-image.js}"></script>
+	<script>
+		document.getElementById('uploadForm').addEventListener('submit', function() {
+		        document.getElementById('spinner').style.display = 'block'; // Show spinner
+		    });
+	</script>
+  </body>
+</html>

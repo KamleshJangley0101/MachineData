@@ -1,0 +1,68 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" th:href="@{/images/serialNumberPartsLogo.png}" type="image/png">
+    <title>JLG Model - Search</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/header.css}">	
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" integrity="sha384-5sAR7xN1Nv6T6+dT2mhtzEpVJvfS3NScPQTrOxhwjIuvcA67KV2R5Jz6kr4abQsz" crossorigin="anonymous">
+	<link rel="stylesheet" th:href="@{/css/search.css}">
+	
+  </head>
+  <body>
+	<div id="loading">
+	  <div class="spinner"></div>
+	</div>
+    <header th:replace="fragments/header :: header"></header>
+    <div class="partsSerialNumber-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+      <h1 class="display-4">Search</h1>
+	  <label th:if="${message}" th:text="${message}" th:class="${'alert ' + alertClass}"/>
+	  <form th:action="@{/manuals/search/model}" th:object="${searchJLGModel}" method="post" id="modelSearchForm">
+			<input type="text" th:field="*{xaModel}"  id="xaModel" placeholder="XA Model"> 
+			<span th:if="${#fields.hasErrors('xaModel')}" th:errors="*{xaModel}" class="text-danger"></span>
+			<p></p>			
+			<input type="submit" class="btn btn-sm btn-primary mb-2" value="Search">
+			<div id="spinner" style="display:none;">
+	            <i class="fa fa-spinner fa-spin"></i> Fetching Results...
+	        </div>	
+	  </form>
+	<p>
+		
+	</p>
+	<div th:switch="${jlgModels}">							
+		<div>
+			<h2 th:case="null">No Records Found.</h2>
+			<div th:case="*">				
+				<div class="scroller" >				
+					<table>
+						<thead>
+							<tr>
+								<th>XA Model</th>
+								<th>Publication Model</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="jlgModel : ${jlgModels}">
+								<td th:text="${jlgModel.xa_model}"></td>
+								<td th:text="${jlgModel.publication_model}"></td>																	
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	  				
+	  
+	</div> 
+	<footer th:replace="fragments/footer :: footer"></footer>
+	<script type="text/javascript" th:src="@{/js/modal-image.js}"></script>
+	<script>
+		document.getElementById('modelSearchForm').addEventListener('submit', function() {
+		        document.getElementById('spinner').style.display = 'block'; // Show spinner
+		    });
+	</script>
+  </body>
+</html>

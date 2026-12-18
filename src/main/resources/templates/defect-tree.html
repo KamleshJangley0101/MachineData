@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<title>JaMES Defect Tree - Dynamic Dropdowns</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>	
+	div { 	  
+	  position: relative; 
+	}
+	.hines-btn {
+		cursor: pointer;
+        outline: 0;
+        color: #fff;
+        background-color: #ff9d26;
+        border-color: #ff9d26;
+        display: inline-block;
+        font-weight: 400;
+        line-height: 1.5;
+        text-align: center;
+        border: 1px solid transparent;
+        padding: 6px 12px;
+        font-size: 16px;
+        border-radius: .25rem;
+        transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+	}
+	
+	.hines-btn:hover {
+        color: #fff;
+        background-color: #f48600;
+        border-color: #f48600;
+    }
+	
+	table {
+		  border-collapse: collapse;
+		  width: 100%;
+		}
+
+		th, td {
+		  text-align: left;
+		  padding: 8px;
+		}
+		tr {	  
+		  border-bottom: 1px solid black;
+		}
+		tr:nth-child(even){
+		  background-color: #FED8B1;
+		}
+
+</style>
+</head>
+<body>
+  <div style="width:1200px; margin:0 auto;">
+	<form action="#" th:action="@{/defect/submit}" th:object="${submitDefect}" method="post">
+		<div class="row">
+			<div class="form-group col-md-8">
+		        <label class="col-form-label" for="productType">Product Types:</label>
+		        <select class="form-control" id="productType" name="productType">
+		            <option value="">Select Product Type</option>
+		            <option th:each="productType : ${productTypes}" th:value="${productType.productTypeId}" th:text="${productType.productType}"></option>
+		        </select>
+			
+		        <label class="col-form-label" for="component">Component:</label>
+		        <select id="component" name="component">
+		            <option value="">Select Component</option>
+		        </select>
+				
+				<label class="col-form-label" for="subcomponent">SubComponent:</label>
+		        <select id="subcomponent" name="subcomponent">
+		            <option value="">Select SubComponent</option>
+		        </select>
+				
+				<label class="col-form-label" for="defect">Defect:</label>
+		        <select id="defect" name="defect">
+		            <option value="">Select Defect</option>
+		        </select>
+			</div>
+			<div class="col-md-8">
+				<input type="submit" class="hines-btn" value="Submit">
+			</div>
+		</div>	
+	    </form>
+	</div>
+	
+	<div style="width:400px; margin:0 auto;" th:if="${defectCode}" th:text="'Defect Code is: '+${defectCode.defectCodev1}" th:class="${'alert ' + alertClass}"/>	
+
+	    <script th:inline="javascript">
+	        const components = /*[[${components}]]*/ {};
+			const subcomponents = /*[[${subcomponents}]]*/ {};
+			const defects = /*[[${defects}]]*/ {};
+
+	        document.getElementById('productType').addEventListener('change', function() {
+	            const selectedProductType = this.value;
+	            const componentsDropdown = document.getElementById('component');
+	            componentsDropdown.innerHTML = '<option value="">Select Component</option>';
+
+	            if (selectedProductType) {
+	                components[selectedProductType].forEach(component => {
+	                    const option = document.createElement('option');
+	                    option.value = component.componentId;
+	                    option.text = component.component;
+	                    componentsDropdown.appendChild(option);
+	                });
+	            }
+	        });
+			
+			document.getElementById('component').addEventListener('change', function() {
+	            const selectedComponent = this.value;
+	            const subcomponentsDropdown = document.getElementById('subcomponent');
+	            subcomponentsDropdown.innerHTML = '<option value="">Select SubComponent</option>';
+
+	            if (selectedComponent) {
+	                subcomponents[selectedComponent].forEach(subcomponent => {
+	                    const option = document.createElement('option');
+	                    option.value = subcomponent.subComponentId;
+	                    option.text = subcomponent.subComponent;
+	                    subcomponentsDropdown.appendChild(option);
+	                });
+	            }
+	        });
+			
+			document.getElementById('subcomponent').addEventListener('change', function() {
+	            const selectedSubComponent = this.value;
+	            const defectDropdown = document.getElementById('defect');
+	            defectDropdown.innerHTML = '<option value="">Select Defect</option>';
+
+	            if (selectedSubComponent) {
+	                defects[selectedSubComponent].forEach(defect => {
+	                    const option = document.createElement('option');
+	                    option.value = defect.defectTypeId;
+	                    option.text = defect.defectType;
+	                    defectDropdown.appendChild(option);
+	                });
+	            }
+	        });
+	    </script>
+		
+		
+	
+</body>
+</html>

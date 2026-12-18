@@ -1,0 +1,87 @@
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+tr {	  
+  border-bottom: 1px solid black;
+}
+tr:nth-child(even){
+  background-color: #FD7F1F;
+}
+
+.edit-btn {
+		cursor: pointer;
+        outline: 0;
+        color: black;
+        background-color: #EEE1C6;
+        border-color: #EEE1C6;
+        display: inline-block;
+        font-weight: 400;
+        line-height: 1.5;
+        text-align: center;
+        border: 1px solid transparent;
+        padding: 6px 12px;
+        font-size: 16px;
+        border-radius: .25rem;
+        transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+	
+.edit-btn:hover {
+        color: black;
+        background-color: #d6cab2;
+        border-color: #d6cab2;
+}
+
+.btn-primary {
+	background-color: #FD7F1F;
+	border-color: #000;
+}
+
+.btn-primary:hover, .btn-primary:active, .btn-primary:focus{
+	background-color:#ff9500 !important;
+	border-color:#000 !important;
+	box-shadow: 0 0 0 0.2rem rgba(247, 239, 232, 1) !important;
+}
+
+.form-inline {
+width: 256px;
+}
+
+.form-control:focus {
+  border-color: #FD7F1F;
+  box-shadow: 0 0 0 0.2rem rgba(247, 239, 232, 1);
+}
+
+.scroller {
+  height: 600px;
+  overflow-y: scroll;
+  scrollbar-width: thin;
+}
+
+.download-btn {
+		cursor: pointer;
+        outline: 0;
+        color: black;
+        background-color: #EEE1C6;
+        border-color: #EEE1C6;
+        display: inline-block;
+        font-weight: 400;
+        line-height: 1.5;
+        text-align: center;
+        border: 1px solid transparent;
+        padding: 6px 12px;
+        font-size: 16px;
+        border-radius: .25rem;
+        transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+	
+.download-btn:hover {
+        color: black;
+        background-color: #d6cab2;
+        border-color: #d6cab2;
+}

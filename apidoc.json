@@ -1,0 +1,7 @@
+{
+  "name": "Machine Data Service API",
+  "version" : "1.0.0",
+  "description" : "This service is used for interacting with machine data.",
+  "title" : "Machine Data API",
+  "url" : "https://apis-d.jlg.com"
+}
