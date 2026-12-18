@@ -25,6 +25,7 @@ public class GetInspection {
 	private String rejectedByUsername;
 	private String approvedByUsername;
 	private String approvedDate;			
+	private String inspectionType;
 	private GetInspectionTotals inspectionTotals = new GetInspectionTotals();
 	
 	public GetInspection() {

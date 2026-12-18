@@ -1118,6 +1118,29 @@ public class InspectionController extends BaseController{
 	}
 
 	/*
+	 * V2 method for OLE Inspection Home to get a list of inspections by filters including inspectionTypeIds
+	 */
+	@Secured({MachineConstants.OLE_ADMIN_GROUP_ROLE, MachineConstants.CLEARSKY_MOBILE_GROUP_ROLE})
+	@GetMapping(API_VERSION_2+"/inspection/inspections/filters")
+    public GetInspectionWithPagination getInspectionsByFiltersV2(@RequestParam(required = false) String locationCodes, 
+    												   @RequestParam(required = false) String inspectionStatusIds, 
+    												   @RequestParam(required = false) String serialNumber, 
+    												   @RequestParam(required = false) String inspectionTypeIds,
+    												   @RequestParam(required = false, defaultValue = "1") String pageNumber, 
+    												   @RequestParam(required = false, defaultValue = "24") String pageSize, 
+    												   @RequestParam(required = false, defaultValue = "inspectionStatusName") String sortByField, 
+    												   @RequestParam(required = false, defaultValue = "asc") String sortDirection,    												  
+    												   HttpServletRequest request) 
+	{
+		LOG.info("getInspectionsByFiltersV2 with the following params locationCodes: "+locationCodes+", inspectionStatusIds: "+inspectionStatusIds+", serialNumber: "+serialNumber+", inspectionTypeIds: "+inspectionTypeIds+", pageNumber: "+pageNumber+", pageSize: "+pageSize+", sortByField: "+sortByField+", sortDirection: "+sortDirection);
+		List<GetInspection> inspections = sqlService.getInspectionsByFiltersWithPaginationV2(locationCodes, inspectionStatusIds, serialNumber, inspectionTypeIds, pageNumber, pageSize, sortByField, sortDirection);
+		int totalRecords = sqlService.getInspectionsByFiltersWithPaginationTotalRecordsV2(locationCodes, inspectionStatusIds, serialNumber, inspectionTypeIds);
+	    int totalPages = (int) Math.ceil((double) totalRecords / Integer.parseInt(pageSize)); 	    
+		InspectionPagination pagination = new InspectionPagination(Integer.parseInt(pageSize), Integer.parseInt(pageNumber), totalPages, sortByField, sortDirection, null);
+		return new GetInspectionWithPagination(inspections, pagination);
+	}
+
+	/*
 	 * This method is for OLE to Get a single inspection with configuration
 	 */
 	@Secured({MachineConstants.OLE_ADMIN_GROUP_ROLE, MachineConstants.CLEARSKY_MOBILE_GROUP_ROLE})

@@ -485,6 +485,198 @@ public class AzureSqlService {
 		Integer totalRecords =  jdbcTemplate.queryForObject(sqlSB.toString(), Integer.class);
 		return totalRecords;
 	}
+
+	/**
+	 * V2 paginated inspection search supporting optional inspectionTypeIds (comma-separated IDs) filter
+	 * and returning inspection_type.name as inspection_type.
+	 */
+	public List<GetInspection> getInspectionsByFiltersWithPaginationV2(String locationCodes,
+																		String inspectionStatusIds,
+																		String serialNumber,
+																		String inspectionTypeIds,
+																		String pageNumber,
+																		String pageSize,
+																		String sortByField,
+																		String sortDirection)
+	{
+		StringBuffer sqlSB = new StringBuffer("SELECT i.inspection_id, ins.inspection_status_name, ms.serial_number, ms.customer_asset_number, ms.model_name, ms.make_name, ms.ship_to_number, ms.department,"
+				+ " ms.machine_status, ms.customer_number, ms.customer_name, ms.configuration, i.inspection_completed_date AS approved_date,"
+				+ "(SELECT TOP (1) inspector_username FROM inspection.inspection_status_audit WHERE inspection_id = i.inspection_id AND to_inspection_status_id = 2 ORDER BY status_modified_date DESC) AS inspector_username, "
+				+ "(SELECT TOP (1) auditor_username FROM inspection.inspection_status_audit WHERE inspection_id = i.inspection_id AND to_inspection_status_id = 3 ORDER BY status_modified_date DESC) AS approved_auditor_username, "
+				+ "(SELECT TOP (1) auditor_username FROM inspection.inspection_status_audit WHERE inspection_id = i.inspection_id AND to_inspection_status_id = 4 ORDER BY status_modified_date DESC) AS rejected_auditor_username, "
+				+ "(SELECT TOP (1) status_modified_date FROM inspection.inspection_status_audit WHERE inspection_id = i.inspection_id AND to_inspection_status_id = 4 ORDER BY status_modified_date DESC) AS rejected_date, "
+				+ "(SELECT COUNT(inspection_item_detail_id) FROM inspection.inspection_item_details WHERE inspection_id = i.inspection_id AND inspection_item_status_id = 1) AS pass_count, "
+				+ "(SELECT COUNT(inspection_item_detail_id) FROM inspection.inspection_item_details WHERE inspection_id = i.inspection_id AND inspection_item_status_id = 2) AS reject_count, "
+				+ "(SELECT COUNT(inspection_item_detail_id) FROM inspection.inspection_item_details WHERE inspection_id = i.inspection_id AND inspection_item_status_id = 3) AS na_count, "
+				+ "(SELECT COUNT(inspection_item_detail_id) FROM inspection.inspection_item_details WHERE inspection_id = i.inspection_id AND inspection_item_status_id = 4) AS active_count, "
+				+ "(SELECT COUNT(inspection_item_detail_id) FROM inspection.inspection_item_details WHERE inspection_id = i.inspection_id AND inspection_item_status_id = 5) AS corrected_count, "
+				+ "it.name AS inspection_type "
+				+ "FROM [inspection].[inspections] AS i "
+				+ "INNER JOIN [inspection].[inspection_status] AS ins ON i.inspection_status_id = ins.inspection_status_id "
+				+ "INNER JOIN inspection.machines AS ms ON i.serial_number = ms.serial_number "
+				+ "LEFT JOIN [inspection].[inspection_plan] AS ip ON i.inspection_plan_id = ip.inspection_plan_id "
+				+ "LEFT JOIN [inspection].[inspection_type] AS it ON ip.inspection_type_id = it.inspection_type_id "
+				+ "WHERE ");
+
+		appendInspectionFiltersWhereClauseV2(sqlSB, locationCodes, inspectionStatusIds, serialNumber, inspectionTypeIds);
+
+		sqlSB.append(" ORDER BY ");
+		if (StringUtils.isNotBlank(sortByField))
+		{
+			sqlSB.append(MachineConstants.INSPECTION_PAGINATION_SORT_FIELDS.get(sortByField));
+		}
+		else
+		{
+			sqlSB.append("ins.inspection_status_name");
+		}
+
+		if (StringUtils.isNotBlank(sortDirection))
+		{
+			sqlSB.append(" " + sortDirection + " ");
+		}
+		else
+		{
+			sqlSB.append(" asc ");
+		}
+
+		sqlSB.append("OFFSET ");
+		if (StringUtils.isNotBlank(pageNumber))
+		{
+			int pageNumberInt = (Integer.parseInt(pageNumber) - 1) * Integer.parseInt(pageSize);
+			LOG.info("Azure SQL pageNumberInt = " + pageNumberInt);
+			sqlSB.append(pageNumberInt + " ROWS ");
+		}
+		else
+		{
+			sqlSB.append("0 ROWS ");
+		}
+
+		sqlSB.append("FETCH NEXT ");
+		if (StringUtils.isNotBlank(pageSize))
+		{
+			sqlSB.append(pageSize + " ROWS ONLY");
+		}
+		else
+		{
+			sqlSB.append("24 ROWS ONLY");
+		}
+
+		LOG.info(sqlSB.toString());
+
+		return jdbcTemplate.query(sqlSB.toString(), new GetInspectionsRowMapper());
+	}
+
+	/**
+	 * V2 total record count matching {@link #getInspectionsByFiltersWithPaginationV2}.
+	 */
+	public int getInspectionsByFiltersWithPaginationTotalRecordsV2(String locationCodes,
+																	String inspectionStatusIds,
+																	String serialNumber,
+																	String inspectionTypeIds)
+	{
+		StringBuffer sqlSB = new StringBuffer("SELECT count(i.inspection_id) "
+				+ "FROM [inspection].[inspections] AS i "
+				+ "INNER JOIN [inspection].[inspection_status] AS ins ON i.inspection_status_id = ins.inspection_status_id "
+				+ "INNER JOIN inspection.machines AS ms ON i.serial_number = ms.serial_number "
+				+ "LEFT JOIN [inspection].[inspection_plan] AS ip ON i.inspection_plan_id = ip.inspection_plan_id "
+				+ "LEFT JOIN [inspection].[inspection_type] AS it ON ip.inspection_type_id = it.inspection_type_id "
+				+ "WHERE ");
+
+		appendInspectionFiltersWhereClauseV2(sqlSB, locationCodes, inspectionStatusIds, serialNumber, inspectionTypeIds);
+
+		LOG.info(sqlSB.toString());
+
+		return jdbcTemplate.queryForObject(sqlSB.toString(), Integer.class);
+	}
+
+	private void appendInspectionFiltersWhereClauseV2(StringBuffer sqlSB,
+														String locationCodes,
+														String inspectionStatusIds,
+														String serialNumber,
+														String inspectionTypeIds)
+	{
+		boolean hasCondition = false;
+
+		if (StringUtils.isNotBlank(serialNumber))
+		{
+			sqlSB.append("i.serial_number LIKE '%" + serialNumber + "%'");
+			hasCondition = true;
+		}
+
+		if (StringUtils.isNotBlank(locationCodes))
+		{
+			if (hasCondition)
+			{
+				sqlSB.append(" AND ");
+			}
+			hasCondition = true;
+			String[] locationCodesSA = locationCodes.split(",");
+			if (locationCodesSA.length == 1)
+			{
+				sqlSB.append("i.location_code = '" + locationCodes + "'");
+			}
+			else
+			{
+				sqlSB.append("i.location_code in (");
+				for (int i = 0; i < locationCodesSA.length; i++)
+				{
+					sqlSB.append("'" + locationCodesSA[i] + "'");
+					sqlSB.append(i == locationCodesSA.length - 1 ? ")" : ",");
+				}
+			}
+		}
+
+		if (StringUtils.isNotBlank(inspectionStatusIds))
+		{
+			if (hasCondition)
+			{
+				sqlSB.append(" AND ");
+			}
+			hasCondition = true;
+			String[] inspectionStatusIdsSA = inspectionStatusIds.split(",");
+			if (inspectionStatusIdsSA.length == 1)
+			{
+				sqlSB.append("i.inspection_status_id = " + inspectionStatusIds);
+			}
+			else
+			{
+				sqlSB.append("i.inspection_status_id in (" + inspectionStatusIds + ")");
+			}
+		}
+		else
+		{
+			if (hasCondition)
+			{
+				sqlSB.append(" AND ");
+			}
+			hasCondition = true;
+			sqlSB.append("i.inspection_status_id <> 5");
+		}
+
+		if (StringUtils.isNotBlank(inspectionTypeIds))
+		{
+			if (hasCondition)
+			{
+				sqlSB.append(" AND ");
+			}
+			hasCondition = true;
+			String[] inspectionTypeIdsSA = inspectionTypeIds.split(",");
+			if (inspectionTypeIdsSA.length == 1)
+			{
+				sqlSB.append("it.inspection_type_id = " + inspectionTypeIds.trim());
+			}
+			else
+			{
+				sqlSB.append("it.inspection_type_id in (" + inspectionTypeIds.trim() + ")");
+			}
+		}
+
+		if (hasCondition)
+		{
+			sqlSB.append(" AND ");
+		}
+		sqlSB.append("ms.machine_status NOT IN ('SACHG', 'SCTRN')");
+	}
 	
 	public void getItemDetailCommentsByItemDetailIds(List<MachineInspectionItemDetail> machineInspectionItemDetails)
 	{
