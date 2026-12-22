@@ -30,6 +30,7 @@ public class AKSConfig {
     private String connectionEstUri;
     private String dacRequestUri;
     private String machineConfigUri;
+    private String chargerIndRequestUri;
     private String heartbeatUri;
 
 

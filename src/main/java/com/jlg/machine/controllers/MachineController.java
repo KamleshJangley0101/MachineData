@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.jlg.machine.MachineConstants;
 import com.jlg.machine.config.AKSConfig;
+import com.jlg.machine.dto.ChargerIndRequest;
+import com.jlg.machine.dto.ChargerIndResponse;
 import com.jlg.machine.dto.ConnectionModeRequest;
 import com.jlg.machine.dto.ConnectionModeResponse;
 import com.jlg.machine.dto.DigitalAccessControlRequest;
@@ -45,6 +47,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 /**
  * @author jhines
@@ -440,6 +443,64 @@ public class MachineController extends BaseController {
     }
 
     // Machine Feature Config - Commander Endpoints End -------------------
+
+    // Charger Indicator - Commander Endpoints Start ----------------------
+
+    /**
+     * This service is used to submit a Charger Indicator control request for one or more machines.
+     *
+     * @api {POST} /machine/api/v1/chargerind/request Submit Charger Indicator Request
+     * @apiVersion 1.0.0
+     * @apiName Submit Charger Indicator Request
+     * @apiGroup ChargerIndicator
+     * @apiHeader {String} Authorization Basic Auth unique key
+     * @apiHeader {String} Content-Type application/json
+     * @apiDescription Routes a Charger Indicator control request to the Connected Solutions backend service and returns each machine's request status.
+     *
+     * @apiParamExample {json} Request-Example (/machine/api/v1/chargerind/request):
+     * {
+     *     "userId": "tharris@jlg.com",
+     *     "source": 3,
+     *     "cn": "1097801",
+     *     "machineSnList": [
+     *         "M130019600",
+     *         "M130019607"
+     *     ],
+     *     "chrgrIndCtrlReq": 1
+     * }
+     *
+     * @apiSuccessExample Success-Response:
+     * HTTP/1.1 200 OK
+     * {
+     *     "results": [
+     *         {
+     *             "serialNumber": "X122400102",
+     *             "status": "SUCCESS"
+     *         },
+     *         {
+     *             "serialNumber": "X122400083",
+     *             "status": "SUCCESS"
+     *         }
+     *     ]
+     * }
+     */
+    @Secured({MachineConstants.OLE_ADMIN_GROUP_ROLE, MachineConstants.OLE_CLIENT_GROUP_ROLE})
+    @Operation(summary = "Submit a Charger Indicator request",
+            description = "Routes a Charger Indicator control request to the Connected Solutions QAPI Commander service and returns each machine's request status.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Charger Indicator request processed successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ChargerIndResponse.class))) })
+    @RequestMapping(value = API_VERSION_1 + "/chargerind/request", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public @ResponseBody ResponseEntity<String> chargerIndicatorRequest(@Valid @RequestBody ChargerIndRequest request) {
+        LOG.info("Start - chargerIndicatorRequest");
+        LOG.info("Request chargerIndicatorRequest: {}", sanitizeForLog(String.valueOf(request)));
+        GenericMachineResponseVO response = mdService.getChargerIndRequest(request);
+        LOG.info("End - chargerIndicatorRequest");
+        return new ResponseEntity<String>(response.getJsonResponse(), response.getStatus());
+    }
+
+    // Charger Indicator - Commander Endpoints End ------------------------
 
     // DAC - Commander Endpoints End -------------------------------------    
 

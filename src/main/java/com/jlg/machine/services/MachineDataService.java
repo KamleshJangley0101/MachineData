@@ -28,6 +28,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jlg.machine.dto.ChargerIndRequest;
 import com.jlg.machine.dto.ClearskySN;
 import com.jlg.machine.dto.ConnectionModeRequest;
 import com.jlg.machine.dto.DigitalAccessControlRequest;
@@ -356,6 +357,21 @@ public class MachineDataService extends BaseService {
     GenericMachineResponseVO response = exeWebClientRequestPost(jsonBodyRequest,
         aksConfig.getCommanderUri() + aksConfig.getDacRequestUri(), aksConfig.getClusterAppKey());
     LOG.info("End - getDigitalAccessControlRequest");
+    return response;
+  }
+
+  public GenericMachineResponseVO getChargerIndRequest(ChargerIndRequest request) {
+    LOG.info("Start - getChargerIndRequest");
+    String jsonBodyRequest;
+    try {
+      jsonBodyRequest = new ObjectMapper().writeValueAsString(request);
+    } catch (JsonProcessingException e) {
+      LOG.error("Failed to serialize ChargerIndRequest to JSON", e);
+      throw new InternalServiceException(e.getMessage());
+    }
+    GenericMachineResponseVO response = exeWebClientRequestPost(jsonBodyRequest,
+        aksConfig.getCommanderUri() + aksConfig.getChargerIndRequestUri(), aksConfig.getClusterAppKey());
+    LOG.info("End - getChargerIndRequest");
     return response;
   }
 
