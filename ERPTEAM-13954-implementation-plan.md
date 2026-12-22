@@ -31,14 +31,17 @@ The `v2` endpoint will:
   ```
 - **Why this does not affect `v1`:** `GetInspection` is annotated with `@JsonInclude(JsonInclude.Include.NON_NULL)`. For `v1` calls, `inspectionType` remains `null`, so Jackson omits `"inspectionType"` from the `v1` JSON response—keeping `v1` output identical.
 
-### 3.2 `src/main/java/com/jlg/inspection/dto/GetInspectionsRowMapper.java`
-- Map `inspection_type` only when the column exists in the `ResultSet`:
+### 3.2 `src/main/java/com/jlg/inspection/dto/GetInspectionsRowMapperV2.java` (New)
+- **Do not modify** `GetInspectionsRowMapper.java` (keeps `v1` and `getInspectionsByFilters` completely untouched).
+- Create `GetInspectionsRowMapperV2 extends GetInspectionsRowMapper`:
   ```java
-  if (hasColumn(rs, "inspection_type")) {
+  @Override
+  public GetInspection mapRow(ResultSet rs, int rowNum) throws SQLException {
+      GetInspection inspection = super.mapRow(rs, rowNum);
       inspection.setInspectionType(rs.getString("inspection_type"));
+      return inspection;
   }
   ```
-- **Why `hasColumn`?** `GetInspectionsRowMapper` is shared with `v1` (`getInspectionsByFiltersWithPagination`) and `getInspectionsByFilters`. Checking column presence ensures `v1` and `getInspectionsByFilters` do not throw `SQLException` when `inspection_type` is not in their `SELECT` list.
 
 ### 3.3 `src/main/java/com/jlg/machine/controllers/InspectionController.java`
 - **Add** a new `v2` endpoint method `getInspectionsByFiltersV2` (leaving the existing `v1` `getInspectionsByFilters` method completely untouched):
@@ -72,11 +75,12 @@ The `v2` endpoint will:
        - Multiple IDs → `it.inspection_type_id in (<ids>)`
      - Ensure `ms.machine_status NOT IN ('SACHG', 'SCTRN')` checks `hasCondition` so `AND` is prepended properly.
    - `ORDER BY` / `OFFSET` / `FETCH NEXT`: Same as `v1`.
+   - Row mapping: Use `new GetInspectionsRowMapperV2()`.
 
 2. **`getInspectionsByFiltersWithPaginationTotalRecordsV2(...)`**
    - Parameters: `locationCodes`, `inspectionStatusIds`, `serialNumber`, `inspectionTypeIds`.
    - `FROM` / `JOIN`: Add the same `LEFT JOIN`s for `inspection_plan` and `inspection_type`.
-   - `WHERE`: Share the same `WHERE` clause helper (`appendInspectionFiltersWhereClauseV2`) so `totalRecords` and `totalPages` match `getInspectionsByFiltersWithPaginationV2`.
+   - `WHERE`: Inline the same `WHERE` clause logic (matching `v1`'s style) so `totalRecords` and `totalPages` match `getInspectionsByFiltersWithPaginationV2`.
 
 ---
 
@@ -86,7 +90,7 @@ The `v2` endpoint will:
 | :--- | :--- | :--- |
 | **`GET /api/v1/inspection/inspections/filters`** | **None (unchanged)** | Controller method, SQL queries, and `v1` JSON response remain identical (`inspectionType` is `null` and omitted by `@JsonInclude(NON_NULL)`). |
 | **`GET /api/v2/inspection/inspections/filters`** | **New endpoint** | Adds `inspectionTypeIds` filter (comma-separated `inspection_type_id` values) and returns `inspectionType` in each `GetInspection` item. |
-| **`AzureSqlService.getInspectionsByFilters(...)`** | **None** | Untouched; `hasColumn(rs, "inspection_type")` in `GetInspectionsRowMapper` prevents `SQLException`. |
+| **`AzureSqlService.getInspectionsByFilters(...)`** | **None** | Untouched; uses the original `GetInspectionsRowMapper` while `v2` uses `GetInspectionsRowMapperV2`. |
 | **Sorting (`MachineConstants.INSPECTION_PAGINATION_SORT_FIELDS`)** | **None** | Untouched as requested. |
 | **Other `InspectionController` endpoints & `InspectionService`** | **None** | No other endpoints or services are modified or share the new `V2` methods. |
 

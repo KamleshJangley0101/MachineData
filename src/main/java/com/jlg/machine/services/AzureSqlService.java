@@ -23,6 +23,7 @@ import com.jlg.inspection.dto.DefectTree;
 import com.jlg.inspection.dto.GetInspection;
 import com.jlg.inspection.dto.GetInspectionTotals;
 import com.jlg.inspection.dto.GetInspectionsRowMapper;
+import com.jlg.inspection.dto.GetInspectionsRowMapperV2;
 import com.jlg.inspection.dto.GetItemDetailCommentRowMapper;
 import com.jlg.inspection.dto.GetPartsSerialRowMapper;
 import com.jlg.inspection.dto.InspectionAuditLog;
@@ -518,7 +519,100 @@ public class AzureSqlService {
 				+ "LEFT JOIN [inspection].[inspection_type] AS it ON ip.inspection_type_id = it.inspection_type_id "
 				+ "WHERE ");
 
-		appendInspectionFiltersWhereClauseV2(sqlSB, locationCodes, inspectionStatusIds, serialNumber, inspectionTypeIds);
+		boolean haveLocation = false;
+		boolean haveSerialNumber = false;
+		boolean haveInspectionStatusIds = false;
+		boolean haveInspectionTypeIds = false;
+
+		if (StringUtils.isNotBlank(serialNumber))
+		{
+			sqlSB.append("i.serial_number LIKE '%"+serialNumber+"%'");
+			haveSerialNumber = true;
+		}
+
+		if (StringUtils.isNotBlank(locationCodes))
+		{
+			if (haveSerialNumber)
+			{
+				sqlSB.append(" AND ");
+			}
+			haveLocation = true;
+			String[] locationCodesSA = locationCodes.split(",");
+			if (locationCodesSA.length == 1)
+			{
+				sqlSB.append("i.location_code = '"+locationCodes+"'");
+			}
+			else
+			{
+				sqlSB.append("i.location_code in (");
+				for (int i = 0; i < locationCodesSA.length; i++)
+				{
+					if (i == locationCodesSA.length - 1)
+					{
+						sqlSB.append("'"+locationCodesSA[i]+"')");
+					}
+					else
+					{
+						sqlSB.append("'"+locationCodesSA[i]+"',");
+					}
+				}
+			}
+		}
+
+		if (StringUtils.isNotBlank(inspectionStatusIds))
+		{
+			if (haveLocation || haveSerialNumber)
+			{
+				sqlSB.append(" AND ");
+			}
+			haveInspectionStatusIds = true;
+			String[] inspectionStatusIdsSA = inspectionStatusIds.split(",");
+			if (inspectionStatusIdsSA.length == 1)
+			{
+				sqlSB.append("i.inspection_status_id = "+inspectionStatusIds+"");
+			}
+			else
+			{
+				sqlSB.append("i.inspection_status_id in ("+inspectionStatusIds+")");
+			}
+		}
+		else
+		{
+			if (haveLocation || haveSerialNumber)
+			{
+				sqlSB.append(" AND ");
+			}
+			haveInspectionStatusIds = true;
+			sqlSB.append("i.inspection_status_id <> 5");
+		}
+
+		if (StringUtils.isNotBlank(inspectionTypeIds))
+		{
+			if (haveLocation || haveSerialNumber || haveInspectionStatusIds)
+			{
+				sqlSB.append(" AND ");
+			}
+			haveInspectionTypeIds = true;
+			String[] inspectionTypeIdsSA = inspectionTypeIds.split(",");
+			if (inspectionTypeIdsSA.length == 1)
+			{
+				sqlSB.append("it.inspection_type_id = "+inspectionTypeIds.trim()+"");
+			}
+			else
+			{
+				sqlSB.append("it.inspection_type_id in ("+inspectionTypeIds.trim()+")");
+			}
+		}
+
+		if (haveLocation || haveSerialNumber || haveInspectionStatusIds || haveInspectionTypeIds)
+		{
+			sqlSB.append(" AND ");
+			sqlSB.append("ms.machine_status NOT IN ('SACHG', 'SCTRN')");
+		}
+		else
+		{
+			sqlSB.append("ms.machine_status NOT IN ('SACHG', 'SCTRN')");
+		}
 
 		sqlSB.append(" ORDER BY ");
 		if (StringUtils.isNotBlank(sortByField))
@@ -563,7 +657,7 @@ public class AzureSqlService {
 
 		LOG.info(sqlSB.toString());
 
-		return jdbcTemplate.query(sqlSB.toString(), new GetInspectionsRowMapper());
+		return jdbcTemplate.query(sqlSB.toString(), new GetInspectionsRowMapperV2());
 	}
 
 	/**
@@ -582,100 +676,104 @@ public class AzureSqlService {
 				+ "LEFT JOIN [inspection].[inspection_type] AS it ON ip.inspection_type_id = it.inspection_type_id "
 				+ "WHERE ");
 
-		appendInspectionFiltersWhereClauseV2(sqlSB, locationCodes, inspectionStatusIds, serialNumber, inspectionTypeIds);
-
-		LOG.info(sqlSB.toString());
-
-		return jdbcTemplate.queryForObject(sqlSB.toString(), Integer.class);
-	}
-
-	private void appendInspectionFiltersWhereClauseV2(StringBuffer sqlSB,
-														String locationCodes,
-														String inspectionStatusIds,
-														String serialNumber,
-														String inspectionTypeIds)
-	{
-		boolean hasCondition = false;
+		boolean haveLocation = false;
+		boolean haveSerialNumber = false;
+		boolean haveInspectionStatusIds = false;
+		boolean haveInspectionTypeIds = false;
 
 		if (StringUtils.isNotBlank(serialNumber))
 		{
-			sqlSB.append("i.serial_number LIKE '%" + serialNumber + "%'");
-			hasCondition = true;
+			sqlSB.append("i.serial_number LIKE '%"+serialNumber+"%'");
+			haveSerialNumber = true;
 		}
 
 		if (StringUtils.isNotBlank(locationCodes))
 		{
-			if (hasCondition)
+			if (haveSerialNumber)
 			{
 				sqlSB.append(" AND ");
 			}
-			hasCondition = true;
+			haveLocation = true;
 			String[] locationCodesSA = locationCodes.split(",");
 			if (locationCodesSA.length == 1)
 			{
-				sqlSB.append("i.location_code = '" + locationCodes + "'");
+				sqlSB.append("i.location_code = '"+locationCodes+"'");
 			}
 			else
 			{
 				sqlSB.append("i.location_code in (");
 				for (int i = 0; i < locationCodesSA.length; i++)
 				{
-					sqlSB.append("'" + locationCodesSA[i] + "'");
-					sqlSB.append(i == locationCodesSA.length - 1 ? ")" : ",");
+					if (i == locationCodesSA.length - 1)
+					{
+						sqlSB.append("'"+locationCodesSA[i]+"')");
+					}
+					else
+					{
+						sqlSB.append("'"+locationCodesSA[i]+"',");
+					}
 				}
 			}
 		}
 
 		if (StringUtils.isNotBlank(inspectionStatusIds))
 		{
-			if (hasCondition)
+			if (haveLocation || haveSerialNumber)
 			{
 				sqlSB.append(" AND ");
 			}
-			hasCondition = true;
+			haveInspectionStatusIds = true;
 			String[] inspectionStatusIdsSA = inspectionStatusIds.split(",");
 			if (inspectionStatusIdsSA.length == 1)
 			{
-				sqlSB.append("i.inspection_status_id = " + inspectionStatusIds);
+				sqlSB.append("i.inspection_status_id = "+inspectionStatusIds+"");
 			}
 			else
 			{
-				sqlSB.append("i.inspection_status_id in (" + inspectionStatusIds + ")");
+				sqlSB.append("i.inspection_status_id in ("+inspectionStatusIds+")");
 			}
 		}
 		else
 		{
-			if (hasCondition)
+			if (haveLocation || haveSerialNumber)
 			{
 				sqlSB.append(" AND ");
 			}
-			hasCondition = true;
+			haveInspectionStatusIds = true;
 			sqlSB.append("i.inspection_status_id <> 5");
 		}
 
 		if (StringUtils.isNotBlank(inspectionTypeIds))
 		{
-			if (hasCondition)
+			if (haveLocation || haveSerialNumber || haveInspectionStatusIds)
 			{
 				sqlSB.append(" AND ");
 			}
-			hasCondition = true;
+			haveInspectionTypeIds = true;
 			String[] inspectionTypeIdsSA = inspectionTypeIds.split(",");
 			if (inspectionTypeIdsSA.length == 1)
 			{
-				sqlSB.append("it.inspection_type_id = " + inspectionTypeIds.trim());
+				sqlSB.append("it.inspection_type_id = "+inspectionTypeIds.trim()+"");
 			}
 			else
 			{
-				sqlSB.append("it.inspection_type_id in (" + inspectionTypeIds.trim() + ")");
+				sqlSB.append("it.inspection_type_id in ("+inspectionTypeIds.trim()+")");
 			}
 		}
 
-		if (hasCondition)
+		if (haveLocation || haveSerialNumber || haveInspectionStatusIds || haveInspectionTypeIds)
 		{
 			sqlSB.append(" AND ");
+			sqlSB.append("ms.machine_status NOT IN ('SACHG', 'SCTRN')");
 		}
-		sqlSB.append("ms.machine_status NOT IN ('SACHG', 'SCTRN')");
+		else
+		{
+			sqlSB.append("ms.machine_status NOT IN ('SACHG', 'SCTRN')");
+		}
+
+		LOG.info(sqlSB.toString());
+
+		return jdbcTemplate.queryForObject(sqlSB.toString(), Integer.class);
 	}
 	
 	public void getItemDetailCommentsByItemDetailIds(List<MachineInspectionItemDetail> machineInspectionItemDetails)
